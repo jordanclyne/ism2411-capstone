@@ -1,0 +1,81 @@
+#ISM2411 Capstone — Retail Analysis
+#Author: Jordan Clyne
+#Date:   12/06/2024
+
+#Business Questions:
+#  1. [Your question 1]
+#  2. [Your question 2]
+#  3. [Your question 3]
+
+#AI Disclosure: [What, if anything, you used AI for]
+#"""
+
+import pandas as pd
+pd.set_option("display.max_columns", None)
+pd.set_option("display.width", None)
+import matplotlib.pyplot as plt
+#import seaborn as sns
+
+print("---Exercise 1: Load---")
+DATA_FILE = "data/capstone_retail.csv"
+df = pd.read_csv(DATA_FILE)
+print("Raw shape:", df.shape)
+print(df.head())
+df.info()
+print(df.isnull().sum())
+print(df.describe())
+
+# Observations:
+# Shape: 5000 rows, 6 columns
+# Column names are not in snake_case and will need to be renamed
+# Columns Order Data, Region, and Quantity Sold have non-null counts < 5000, indicating missing values
+# Order Date is classified as an object, but should be a datetime type
+# Unit Price is classified as an object, but should be a float type
+# Max quantity sold is unusually high (9999), which may indicate an outlier or data entry error
+
+print("Exercise 2: Clean---")
+
+# Standardize column names
+df.columns = df.columns.str.lower().str.replace(" ", "_")
+
+# Drop rows missing essential information (order_date, product_category)
+# Orders without dates cannot be used to analyze trends over time
+# Order without product categories cannot be used to analyze sales by category
+df = df.dropna(subset=["order_date", "product_category"])
+
+# Parse order_date — coerce bad dates to NaT
+# This allows dates to be used for time analysis while identifying and handling invalid dates
+df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
+
+# Fix unit_price: strip "$" and ",", convert to float
+# This allows prices to be used for calculations, which is not possible if they're stored as strings
+df["unit_price"] = df["unit_price"].str.replace("$", "", regex=False)
+df["unit_price"] = df["unit_price"].str.replace(",", "", regex=False).astype(float)
+
+# Exclude returns (negative unit_price)
+# Reason: question focuses on forward sales; returns analyzed separately
+df = df[df["unit_price"] >= 0]
+
+# Remove impossible values that describe() reveals
+# Reason: a quantity of 9999 is a placeholder someone typed, not a real order
+df = df[df["quantity_sold"] != 9999]
+
+# Fill missing quantity_sold with median (low %, aggregate impact minimal)
+# This means the data can still be used for analysis without losing too many rows
+df["quantity_sold"] = df["quantity_sold"].fillna(df["quantity_sold"].median())
+
+# Fix category typos: case and spaces first, then the misspellings
+# that value_counts() shows
+df["product_category"] = df["product_category"].str.strip().str.title()
+
+# Prints the counts of each product category to identify typos and inconsistencies
+print(df["product_category"].value_counts())
+# value_counts() shows that "Electronix" and "Furnitu Re" are typos of "Electronics" and "Furniture", respectively
+df["product_category"] = df["product_category"].replace(
+    {"Electronix": "Electronics", "Furnitu Re": "Furniture"}
+)
+
+# Remove duplicates
+df = df.drop_duplicates()
+
+print("Clean shape:", df.shape)
