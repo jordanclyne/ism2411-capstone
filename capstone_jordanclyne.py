@@ -110,6 +110,8 @@ plt.grid()
 plt.savefig("charts/monthly_revenue.png", dpi=150, bbox_inches="tight")
 plt.show()
 
+# Analysis: Overall, revenue increased over the year, including a particularly strong increase in Q4.
+
 print("---Business Question 2---")
 # Which product category generated the most revenue? Is that consistent through all four quarters?
 plt.figure(figsize=(10, 6))
@@ -128,6 +130,8 @@ plt.grid()
 plt.savefig("charts/quarterly_revenue_by_category.png", dpi=150, bbox_inches="tight")
 plt.show()
 
+# Analysis: Electronics generated the most revenue overall, and it was the top category in each quarter.
+
 print("---Business Question 3---")
 # How do customer categories differ in terms of average order value?
 customer_avg_order_value = df.groupby("customer_segment")["revenue"].mean()
@@ -143,3 +147,9 @@ plt.tight_layout()
 plt.grid()
 plt.savefig("charts/avg_order_value_by_segment.png", dpi=150, bbox_inches="tight")
 plt.show()
+
+#Analysis: The Corporate segment showed the highest average order value ($648.30) by a significant margin.
+
+print("---Save Cleaned Data---")
+df.to_csv("data/clean_data.csv", index=False)
+print("\nCapstone complete. Clean data saved to data/clean_data.csv")
