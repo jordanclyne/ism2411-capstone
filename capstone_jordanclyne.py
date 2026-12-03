@@ -97,6 +97,8 @@ print(df.groupby("month")["revenue"].sum())
 
 print("---Business Question 1---")
 # Was the overall trend in revenue increasing or decreasing over the year?
+print(f"Monthly Revenue:\n{df.groupby('month')['revenue'].sum()}")
+
 plt.figure(figsize=(10, 6))
 plt.plot(df.groupby("month")["revenue"].sum(), marker="o")
 plt.title("Monthly Revenue Trend")
@@ -106,4 +108,38 @@ plt.xticks(range(1, 13))
 plt.tight_layout()
 plt.grid()
 plt.savefig("charts/monthly_revenue.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+print("---Business Question 2---")
+# Which product category generated the most revenue? Is that consistent through all four quarters?
+plt.figure(figsize=(10, 6))
+# Group by quarter and product category, then sum revenue
+quarterly_revenue = df.groupby(["quarter", "product_category"])["revenue"].sum().unstack()
+quarterly_revenue.plot(kind="bar", stacked=True)
+print(f"Quarterly Revenue by Product Category:\n{quarterly_revenue}")
+print(f"Total Revenue by Product Category:\n{df.groupby('product_category')['revenue'].sum()}")
+
+plt.title("Quarterly Revenue by Product Category")
+plt.xlabel("Quarter")
+plt.ylabel("Revenue")
+plt.xticks(rotation=0)
+plt.tight_layout()  
+plt.grid()
+plt.savefig("charts/quarterly_revenue_by_category.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+print("---Business Question 3---")
+# How do customer categories differ in terms of average order value?
+customer_avg_order_value = df.groupby("customer_segment")["revenue"].mean()
+print("Average Order Value by Customer Segment:")
+print(customer_avg_order_value)
+plt.figure(figsize=(10, 6))
+customer_avg_order_value.plot(kind="bar", color="skyblue")
+plt.title("Average Order Value by Customer Segment")
+plt.xlabel("Customer Segment")
+plt.ylabel("Average Order Value")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.grid()
+plt.savefig("charts/avg_order_value_by_segment.png", dpi=150, bbox_inches="tight")
 plt.show()
