@@ -3,18 +3,17 @@
 #Date:   12/06/2024
 
 #Business Questions:
-#  1. [Your question 1]
-#  2. [Your question 2]
-#  3. [Your question 3]
+#  1. Was the overall trend in revenue increasing or decreasing over the year?
+#  2. Which product category generated the most revenue? Is that consistent through all four quarters?
+#  3. How do customer categories differ in terms of average order value?
 
-#AI Disclosure: [What, if anything, you used AI for]
-#"""
+#AI Disclosure: 
+#Microsoft Copilot through VS code was used to assist in troubleshooting issues with GitHub.
 
 import pandas as pd
 pd.set_option("display.max_columns", None)
 pd.set_option("display.width", None)
 import matplotlib.pyplot as plt
-#import seaborn as sns
 
 print("---Exercise 1: Load---")
 DATA_FILE = "data/capstone_retail.csv"
