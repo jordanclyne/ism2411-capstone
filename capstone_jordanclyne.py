@@ -97,6 +97,7 @@ print(df.groupby("month")["revenue"].sum())
 print("---Business Question 1---")
 # Was the overall trend in revenue increasing or decreasing over the year?
 print(f"Monthly Revenue:\n{df.groupby('month')['revenue'].sum()}")
+print(f"Percentage Change from January to December: {((df.groupby('month')['revenue'].sum().iloc[-1] - df.groupby('month')['revenue'].sum().iloc[0]) / df.groupby('month')['revenue'].sum().iloc[0]) * 100:.2f}%")
 
 plt.figure(figsize=(10, 6))
 plt.plot(df.groupby("month")["revenue"].sum(), marker="o")
@@ -112,13 +113,14 @@ plt.show()
 # Analysis: Overall, revenue increased over the year, including a particularly strong increase in Q4.
 
 print("---Business Question 2---")
-# Which product category generated the most revenue? Is that consistent through all four quarters?
+# Which product categories generated the most and least revenue? Is that consistent through all four quarters?
 plt.figure(figsize=(10, 6))
 # Group by quarter and product category, then sum revenue
 quarterly_revenue = df.groupby(["quarter", "product_category"])["revenue"].sum().unstack()
 quarterly_revenue.plot(kind="bar", stacked=True)
 print(f"Quarterly Revenue by Product Category:\n{quarterly_revenue}")
 print(f"Total Revenue by Product Category:\n{df.groupby('product_category')['revenue'].sum()}")
+print(f"Total Revenue: {df['revenue'].sum()}")
 
 plt.title("Quarterly Revenue by Product Category")
 plt.xlabel("Quarter")
@@ -132,10 +134,14 @@ plt.show()
 # Analysis: Electronics generated the most revenue overall, and it was the top category in each quarter.
 
 print("---Business Question 3---")
-# How do customer categories differ in terms of average order value?
+# How do customer categories differ in terms of average order value and average order size?
 customer_avg_order_value = df.groupby("customer_segment")["revenue"].mean()
+customer_order_size = df.groupby("customer_segment")["quantity_sold"].mean()
 print("Average Order Value by Customer Segment:")
 print(customer_avg_order_value)
+print("Average Order Size by Customer Segment:")
+print(customer_order_size)
+
 plt.figure(figsize=(10, 6))
 customer_avg_order_value.plot(kind="bar", color="skyblue")
 plt.title("Average Order Value by Customer Segment")
